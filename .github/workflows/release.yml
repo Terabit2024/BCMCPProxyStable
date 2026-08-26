@@ -1,0 +1,47 @@
+name: Build and publish Windows release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Validate installer configuration merge
+        shell: pwsh
+        run: ./tests/Installer.Tests.ps1
+
+      - name: Build verified packages
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          ./distribution/Build-WindowsPackage.ps1 -Version $version
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          gh release create "${{ github.ref_name }}" `
+            "artifacts/BCMCPProxyStable-$version-Windows-x64.zip" `
+            "artifacts/BCMCPProxyStable-Installer.zip" `
+            "artifacts/SHA256SUMS.txt" `
+            --verify-tag `
+            --title "BC MCP Proxy Stable $version" `
+            --notes-file "CHANGELOG.md"
+

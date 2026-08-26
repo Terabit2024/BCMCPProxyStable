@@ -10,3 +10,4 @@ The installer requires no administrator rights, Python, or preinstalled .NET run
 
 The short-lived device code is shown and copied to the clipboard. Passwords and access tokens are never read or stored by the installer.
 
+Read the [Complete Windows Installation Tutorial](https://github.com/Terabit2024/BCMCPProxyStable/blob/main/INSTALLATION_TUTORIAL.md) for field-by-field instructions, Microsoft Entra preparation, verification, and troubleshooting.

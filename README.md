@@ -8,6 +8,8 @@ This branch is a hardened continuation intended for long-running Claude Desktop 
 
 Download `BCMCPProxyStable-Installer.zip` from the latest GitHub Release, extract it, and double-click `Setup.cmd`. The GUI downloads and verifies the self-contained proxy, collects the Business Central connection values, displays the Microsoft device code, safely merges the Claude configuration, and restarts Claude Desktop. No Python, preinstalled .NET runtime, or administrator access is required.
 
+For a complete field-by-field walkthrough, Microsoft Entra preparation, verification, and troubleshooting, read the **[Complete Windows Installation Tutorial](INSTALLATION_TUTORIAL.md)**.
+
 For manual installation and the Albanian usage guide, see [`distribution/README_AL.md`](distribution/README_AL.md). See [`CHANGELOG.md`](CHANGELOG.md) for the full change list.
 
 ## ⚠️ Experimental Tool - Not for Production Use

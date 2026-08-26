@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2.0 - 2026-08-26
+
+- Added self-contained macOS packages for Apple Silicon (`arm64`) and Intel (`x64`).
+- Added a guided `Setup.command` installer that selects the correct architecture, verifies SHA-256, and requires no Python or separately installed .NET runtime.
+- Added native macOS dialogs for configuration values and Microsoft Device Login.
+- Added safe backup/merge of `~/Library/Application Support/Claude/claude_desktop_config.json` while preserving unrelated MCP servers.
+- Added Claude Desktop restart, rollback guidance, Gatekeeper guidance, and a complete English macOS tutorial.
+
 ## 3.1.0 - 2026-08-26
 
 - Added a no-admin Windows GUI bootstrap installer that downloads and verifies the latest release package.

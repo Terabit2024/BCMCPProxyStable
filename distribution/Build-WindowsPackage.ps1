@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version = "3.1.0",
+    [string]$Version = "3.2.0",
     [string]$OutputDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) "artifacts")
 )
 
@@ -48,4 +48,3 @@ foreach ($path in @($packagePath, $installerPath)) {
 Write-Host "Created $packagePath"
 Write-Host "Created $installerPath"
 Write-Host "Created $checksumPath"
-

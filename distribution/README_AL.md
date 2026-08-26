@@ -1,4 +1,4 @@
-# Business Central MCP Proxy Stable 3.1.0
+# Business Central MCP Proxy Stable 3.2.0
 
 Ky version lidh Claude Desktop me Business Central MCP përmes `stdio` dhe endpoint-it zyrtar Streamable HTTP.
 

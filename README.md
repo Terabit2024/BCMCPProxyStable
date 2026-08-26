@@ -1,14 +1,20 @@
 # Business Central MCP Proxy
 
-## Stable reconnectable edition (3.1.0)
+## Stable reconnectable edition (3.2.0)
 
-This branch is a hardened continuation intended for long-running Claude Desktop sessions. It uses the current Business Central MCP endpoint by default, upgrades the MCP C# SDK to stable `1.4.1`, reconnects dropped SSE streams, recreates expired upstream sessions, refreshes MSAL tokens per request, and publishes as a self-contained Windows package.
+This branch is a hardened continuation intended for long-running Claude Desktop sessions. It uses the current Business Central MCP endpoint by default, upgrades the MCP C# SDK to stable `1.4.1`, reconnects dropped SSE streams, recreates expired upstream sessions, refreshes MSAL tokens per request, and publishes self-contained packages for Windows and macOS.
 
 ### One-click Windows installation
 
 Download `BCMCPProxyStable-Installer.zip` from the latest GitHub Release, extract it, and double-click `Setup.cmd`. The GUI downloads and verifies the self-contained proxy, collects the Business Central connection values, displays the Microsoft device code, safely merges the Claude configuration, and restarts Claude Desktop. No Python, preinstalled .NET runtime, or administrator access is required.
 
 For a complete field-by-field walkthrough, Microsoft Entra preparation, verification, and troubleshooting, read the **[Complete Windows Installation Tutorial](INSTALLATION_TUTORIAL.md)**.
+
+### One-click macOS installation
+
+Download `BCMCPProxyStable-macOS-Installer.zip` from the latest GitHub Release, extract it, then Control-click `Setup.command` and choose **Open**. The installer detects Apple Silicon or Intel automatically, downloads and verifies the matching self-contained package, completes Microsoft Device Login, backs up and merges Claude's JSON configuration, and restarts Claude. It requires no Python, separately installed .NET runtime, or administrator password.
+
+Read the **[Complete macOS Installation Tutorial](MACOS_INSTALLATION_TUTORIAL.md)** before approving the non-notarized public package in macOS.
 
 For manual installation and the Albanian usage guide, see [`distribution/README_AL.md`](distribution/README_AL.md). See [`CHANGELOG.md`](CHANGELOG.md) for the full change list.
 
@@ -116,9 +122,8 @@ The BC MCP Proxy acts as a bridge between MCP-compatible clients (like Claude De
    {
      "mcpServers": {
        "BC_MCP": {
-         "command": "/usr/local/share/dotnet/dotnet",
+         "command": "/Users/<username>/Library/Application Support/BcMCPProxyStable/3.2.0/BcMCPProxy",
          "args": [
-           "/Users/<username>/path/to/BcMCPProxy.dll",
            "--TenantId",
            "<Your-Tenant-ID>",
            "--ClientId", 
@@ -191,7 +196,7 @@ The proxy uses **Device Code Flow** for authentication on all platforms (Windows
 
 Tokens are cached securely using platform-specific secure storage (managed by MSAL):
 - **Windows**: Windows Credential Manager (DPAPI)
-- **macOS**: macOS Keychain (`~/Library/Caches/BcMCPProxy/`)
+- **macOS**: macOS Keychain, with cache metadata kept in the current user's local application-data directory
 - **Linux**: Secret Service API / keyring
 
 After successful first-time authentication, tokens are reused automatically until they expire.
@@ -234,7 +239,7 @@ After successful first-time authentication, tokens are reused automatically unti
      - The code is automatically copied to clipboard
    - **Token cache issues**:
      - Windows: Token cached in Credential Manager (DPAPI)
-     - macOS: Token cached in Keychain at `~/Library/Caches/BcMCPProxy/`
+     - macOS: Token protected through Keychain; rerun the installer to repeat authentication
      - Linux: Token cached via Secret Service API
      - To force re-authentication, delete the token cache and restart Claude Desktop
 
@@ -246,9 +251,7 @@ After successful first-time authentication, tokens are reused automatically unti
 
 4. **Claude Desktop Not Detecting MCP Server**
    - **Windows**: Verify the path to `BcMCPProxy.exe` is correct
-   - **macOS**: 
-     - Verify dotnet path: `/usr/local/share/dotnet/dotnet` (use `which dotnet` in terminal)
-     - Verify the path to `BcMCPProxy.dll` is correct (use full absolute path)
+   - **macOS**: Verify the absolute path to the self-contained `BcMCPProxy` executable and confirm it has execute permission
    - Check that all required parameters are provided
    - Restart Claude Desktop after configuration changes
    - Check Claude Desktop Developer logs for errors

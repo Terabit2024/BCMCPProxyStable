@@ -1,5 +1,11 @@
 # Business Central MCP Proxy
 
+## Stable reconnectable edition (3.0.0)
+
+This branch is a hardened continuation intended for long-running Claude Desktop sessions. It uses the current Business Central MCP endpoint by default, upgrades the MCP C# SDK to stable `1.4.1`, reconnects dropped SSE streams, recreates expired upstream sessions, refreshes MSAL tokens per request, and publishes as a self-contained Windows package.
+
+For the distributable installer and Albanian usage guide, see [`distribution/README_AL.md`](distribution/README_AL.md). See [`CHANGELOG.md`](CHANGELOG.md) for the full change list.
+
 ## ⚠️ Experimental Tool - Not for Production Use
 
 This tool is for **experimentation only** and is **not intended for production use**. It allows you to connect Claude Desktop or VS Code to a Business Central Model Context Protocol (MCP) server.

@@ -17,6 +17,8 @@ bld/
 # Publish directories
 publish/
 [Pp]ublish/
+artifacts/
+distribution/app/
 
 # Visual Studio cache/options
 .vs/

@@ -7,9 +7,9 @@ public class ConfigOptions
 {
     // Default configuration constants
     public const string DefaultServerName = "BcMCPProxy";
-    public const string DefaultServerVersion = "2.0.0";
+    public const string DefaultServerVersion = "3.0.0-stable";
     public const string DefaultTokenScope = "https://api.businesscentral.dynamics.com/.default";
-    public const string DefaultUrl = "https://api.businesscentral.dynamics.com";
+    public const string DefaultUrl = "https://mcp.businesscentral.dynamics.com";
     public const string DefaultEnvironment = "Production";
 
     public string ServerName { get; set; } = DefaultServerName;
@@ -23,6 +23,17 @@ public class ConfigOptions
     public required string Company { get; set; }
     public string? ConfigurationName { get; set; }
     public string? CustomAuthHeader { get; set; }
+
+    /// <summary>Authenticate and populate the secure token cache, then exit.</summary>
+    public bool Login { get; set; }
+
+    /// <summary>Use the historical api.businesscentral.dynamics.com/v2.0/{environment}/mcp endpoint.</summary>
+    public bool UseLegacyEndpoint { get; set; }
+
+    public int ConnectionTimeoutSeconds { get; set; } = 90;
+    public int ToolTimeoutSeconds { get; set; } = 300;
+    public int MaxReconnectAttempts { get; set; } = 20;
+    public int ReconnectDelaySeconds { get; set; } = 2;
 
     public bool Debug { get; set; }
     public bool EnableHttpLogging { get; set; }

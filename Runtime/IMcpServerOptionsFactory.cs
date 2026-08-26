@@ -1,7 +1,6 @@
 ﻿namespace BcMCPProxy.Runtime;
 
 using BcMCPProxy.Models;
-using ModelContextProtocol.Client;
 using ModelContextProtocol.Server;
 
 /// <summary>
@@ -10,7 +9,7 @@ using ModelContextProtocol.Server;
 public interface IMcpServerOptionsFactory
 {
     /// <summary>
-    /// Creates MCP server options configured with handlers for the specified client.
+    /// Creates MCP server options configured with reconnectable upstream handlers.
     /// </summary>
-    McpServerOptions GetMcpServerOptions(ConfigOptions configOptions, McpClient mcpClient);
+    McpServerOptions GetMcpServerOptions(ConfigOptions configOptions);
 }

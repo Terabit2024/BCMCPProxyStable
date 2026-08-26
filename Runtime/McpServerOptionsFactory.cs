@@ -13,13 +13,17 @@ using System.Text.Json;
 internal class McpServerOptionsFactory : IMcpServerOptionsFactory
 {
     private readonly ILogger<McpServerOptionsFactory> logger;
+    private readonly IUpstreamMcpClientManager upstreamClientManager;
 
-    public McpServerOptionsFactory(ILogger<McpServerOptionsFactory> logger)
+    public McpServerOptionsFactory(
+        ILogger<McpServerOptionsFactory> logger,
+        IUpstreamMcpClientManager upstreamClientManager)
     {
         this.logger = logger;
+        this.upstreamClientManager = upstreamClientManager;
     }
 
-    public McpServerOptions GetMcpServerOptions(ConfigOptions configOptions, McpClient mcpClient)
+    public McpServerOptions GetMcpServerOptions(ConfigOptions configOptions)
     {
         return new McpServerOptions()
         {
@@ -32,7 +36,7 @@ internal class McpServerOptionsFactory : IMcpServerOptionsFactory
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     try
                     {
-                        var tools = await mcpClient.ListToolsAsync(cancellationToken: cancellationToken);
+                        var tools = await upstreamClientManager.ListToolsAsync(cancellationToken);
                         sw.Stop();
                         logger.LogInformation("ListToolsHandler: Received {Count} tools from Business Central in {ElapsedMs}ms", tools.Count(), sw.ElapsedMilliseconds);
 
@@ -60,11 +64,13 @@ internal class McpServerOptionsFactory : IMcpServerOptionsFactory
 
                     var toolName = request?.Params?.Name ?? throw new ArgumentException("Tool name cannot be null", nameof(request));
 
-                    var result = await mcpClient.CallToolAsync(
+                    using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    timeoutCts.CancelAfter(TimeSpan.FromSeconds(configOptions.ToolTimeoutSeconds));
+
+                    var result = await upstreamClientManager.CallToolAsync(
                         toolName,
                         arguments,
-                        cancellationToken: cancellationToken
-                    );
+                        timeoutCts.Token);
 
                     return result;
                 },

@@ -7,6 +7,7 @@ using Microsoft.Identity.Client;
 using Microsoft.Identity.Client.Broker;
 using Microsoft.Identity.Client.Extensions.Msal;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 
 /// <summary>
 /// Service for acquiring authentication tokens using MSAL with cross-platform broker support.
@@ -76,6 +77,8 @@ internal class AuthenticationService : IAuthenticationService
                 
                 result = await msalClient.AcquireTokenWithDeviceCode(scopes, async deviceCodeResult =>
                     {
+                        WriteDeviceCodeForInstaller(deviceCodeResult);
+
                         // Platform-specific device code handling
                         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
                         {
@@ -188,6 +191,36 @@ internal class AuthenticationService : IAuthenticationService
         {
             logger.LogError(ex, "Authentication failed for environment {EnvironmentId} with client {ClientId}", environmentId, clientId);
             throw;
+        }
+    }
+
+    private void WriteDeviceCodeForInstaller(DeviceCodeResult deviceCodeResult)
+    {
+        if (string.IsNullOrWhiteSpace(configOptions.DeviceCodeOutputFile))
+        {
+            return;
+        }
+
+        try
+        {
+            var outputPath = Path.GetFullPath(configOptions.DeviceCodeOutputFile);
+            var outputDirectory = Path.GetDirectoryName(outputPath);
+            if (!string.IsNullOrWhiteSpace(outputDirectory))
+            {
+                Directory.CreateDirectory(outputDirectory);
+            }
+
+            var payload = JsonSerializer.Serialize(new
+            {
+                userCode = deviceCodeResult.UserCode,
+                verificationUrl = deviceCodeResult.VerificationUrl,
+                expiresOn = deviceCodeResult.ExpiresOn
+            });
+            File.WriteAllText(outputPath, payload);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning("Could not write the temporary device-code handoff file: {Error}", ex.Message);
         }
     }
 

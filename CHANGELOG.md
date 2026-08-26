@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 - 2026-08-26
+
+- Added a no-admin Windows GUI bootstrap installer that downloads and verifies the latest release package.
+- Added form fields for tenant, client, environment, company, and optional configuration name.
+- Added a temporary device-code handoff so the installer can show and copy the Microsoft device code while the official sign-in page is open.
+- Added safe Claude configuration backup/merge and automatic Claude Desktop restart.
+- Preserved existing MCP server entries by default, with an explicit option to remove the historical Python entry after successful authentication.
+
 ## 3.0.0 - 2026-08-26
 
 - Upgraded the MCP C# SDK from `0.4.0-preview.3` to stable `1.4.1`.

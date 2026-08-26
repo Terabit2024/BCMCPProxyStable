@@ -7,7 +7,7 @@ public class ConfigOptions
 {
     // Default configuration constants
     public const string DefaultServerName = "BcMCPProxy";
-    public const string DefaultServerVersion = "3.0.0-stable";
+    public const string DefaultServerVersion = "3.1.0-stable";
     public const string DefaultTokenScope = "https://api.businesscentral.dynamics.com/.default";
     public const string DefaultUrl = "https://mcp.businesscentral.dynamics.com";
     public const string DefaultEnvironment = "Production";
@@ -26,6 +26,12 @@ public class ConfigOptions
 
     /// <summary>Authenticate and populate the secure token cache, then exit.</summary>
     public bool Login { get; set; }
+
+    /// <summary>
+    /// Optional temporary JSON file used by the GUI installer to receive the short-lived
+    /// device code and verification URL. The installer deletes the file after login.
+    /// </summary>
+    public string? DeviceCodeOutputFile { get; set; }
 
     /// <summary>Use the historical api.businesscentral.dynamics.com/v2.0/{environment}/mcp endpoint.</summary>
     public bool UseLegacyEndpoint { get; set; }

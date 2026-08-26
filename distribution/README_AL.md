@@ -1,4 +1,4 @@
-# Business Central MCP Proxy Stable 3.0.0
+# Business Central MCP Proxy Stable 3.1.0
 
 Ky version lidh Claude Desktop me Business Central MCP përmes `stdio` dhe endpoint-it zyrtar Streamable HTTP.
 
@@ -12,6 +12,19 @@ Ky version lidh Claude Desktop me Business Central MCP përmes `stdio` dhe endpo
 - Mban log-et te `%LOCALAPPDATA%\BcMCPProxyStable\Logs\proxy.log`; `stdout` mbetet vetëm për MCP JSON-RPC.
 
 ## Instalimi
+
+### Instalimi automatik me forme grafike
+
+1. Te GitHub Releases shkarko `BCMCPProxyStable-Installer.zip`.
+2. Nxirre ZIP-in dhe hape `Setup.cmd` me double-click.
+3. Ploteso Tenant ID, Client ID, environment, company dhe optional ConfigurationName.
+4. Instaluesi shkarkon paketen e fundit, e verifikon me SHA-256 dhe hap Microsoft Device Login.
+5. Kodi shfaqet ne forme dhe kopjohet ne clipboard. Perfundoni login-in vetem ne faqen zyrtare Microsoft.
+6. Pas login-it, konfigurimi ruhet me backup dhe Claude Desktop riniset automatikisht.
+
+Nuk kerkohet Python, .NET i instaluar ose administrator. Instaluesi nuk lexon dhe nuk ruan password-in.
+
+### Instalimi manual nga paketa e plote
 
 1. Nxirre ZIP-in në një folder normal.
 2. Mbylle plotësisht Claude Desktop.

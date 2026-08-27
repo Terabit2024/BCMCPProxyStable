@@ -119,7 +119,7 @@ Before modifying the file, the installer creates a timestamped backup beside it.
 {
   "mcpServers": {
     "bc-mcp-proxy-stable": {
-      "command": "/Users/USERNAME/Library/Application Support/BcMCPProxyStable/3.2.0/BcMCPProxy",
+      "command": "/Users/USERNAME/Library/Application Support/BcMCPProxyStable/3.2.1/BcMCPProxy",
       "args": [
         "--TenantId",
         "YOUR-TENANT-ID",

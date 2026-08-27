@@ -27,6 +27,7 @@ internal class AuthenticationService : IAuthenticationService
     private IPublicClientApplication? msalClient;
     private MsalCacheHelper? cacheHelper;
     private readonly SemaphoreSlim initializationLock = new(1, 1);
+    private readonly SemaphoreSlim tokenAcquisitionLock = new(1, 1);
 
     public AuthenticationService(ILoggerFactory loggerFactory, string[] scopes, ConfigOptions configOptions, string environmentId, string cacheName, string clientId)
     {
@@ -44,38 +45,68 @@ internal class AuthenticationService : IAuthenticationService
     {
         // Lazy initialization of MSAL client to avoid sync-over-async in constructor
         await EnsureInitializedAsync();
+        await tokenAcquisitionLock.WaitAsync();
 
         try
         {
-            var accounts = await msalClient!.GetAccountsAsync();
-            var account = accounts.FirstOrDefault();
+            var accounts = (await msalClient!.GetAccountsAsync()).ToList();
+            MsalUiRequiredException? lastUiRequiredException = null;
 
-            AuthenticationResult? result = null;
-
-            try
+            // A cache can contain more than one Microsoft account. Do not rely on the
+            // unspecified GetAccountsAsync ordering: try every cached account and keep
+            // the first one that can satisfy the requested Business Central scopes.
+            foreach (var account in accounts)
             {
-                if (account != null)
+                try
                 {
-                    logger.LogDebug("Attempting silent token acquisition for account {AccountId}", account.Username);
-                    result = await msalClient.AcquireTokenSilent(scopes, account).ExecuteAsync();
+                    var cachedResult = await msalClient.AcquireTokenSilent(scopes, account).ExecuteAsync();
+                    logger.LogInformation(
+                        "Successfully acquired an access token silently from one of {AccountCount} cached account(s) for environment {EnvironmentId}",
+                        accounts.Count,
+                        environmentId);
+                    return cachedResult.AccessToken;
                 }
-                else
+                catch (MsalUiRequiredException ex)
                 {
-                    logger.LogDebug("Attempting silent token acquisition using operating system account");
-                    result = await msalClient.AcquireTokenSilent(scopes, PublicClientApplication.OperatingSystemAccount)
-                                        .ExecuteAsync();
+                    lastUiRequiredException = ex;
                 }
             }
-            catch (MsalUiRequiredException ex)
+
+            if (accounts.Count == 0)
             {
-                logger.LogInformation("Silent token acquisition failed, prompting for interactive login. Reason: {Reason}", ex.Message);
-                
-                // Use Device Code Flow (no redirect URI required, works with existing Azure app registration)
-                var platform = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "macOS" : 
-                               RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "Windows" : "Linux";
-                logger.LogInformation("Using Device Code Flow for authentication on {Platform}", platform);
-                
-                result = await msalClient.AcquireTokenWithDeviceCode(scopes, async deviceCodeResult =>
+                try
+                {
+                    var operatingSystemResult = await msalClient
+                        .AcquireTokenSilent(scopes, PublicClientApplication.OperatingSystemAccount)
+                        .ExecuteAsync();
+                    logger.LogInformation("Successfully acquired an access token silently from the operating-system account for environment {EnvironmentId}", environmentId);
+                    return operatingSystemResult.AccessToken;
+                }
+                catch (MsalUiRequiredException ex)
+                {
+                    lastUiRequiredException = ex;
+                }
+            }
+
+            // Claude starts MCP servers as background stdio processes. Opening an
+            // interactive browser from that process causes a restart/login loop and
+            // makes Claude mark the server as failed. Interactive authentication is
+            // therefore allowed only through the explicit installer/login command.
+            if (!configOptions.Login)
+            {
+                logger.LogWarning(
+                    "Silent authentication is unavailable for all {AccountCount} cached account(s). Run the installer or execute the proxy with --Login true; no browser will be opened from the Claude background process.",
+                    accounts.Count);
+                throw new InvalidOperationException(
+                    "Interactive Microsoft login is required. Run the BC MCP Proxy Stable installer or execute the proxy with --Login true.",
+                    lastUiRequiredException);
+            }
+
+            var platform = RuntimeInformation.IsOSPlatform(OSPlatform.OSX) ? "macOS" :
+                           RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "Windows" : "Linux";
+            logger.LogInformation("Using explicit Device Code Flow for authentication on {Platform}", platform);
+
+            var result = await msalClient.AcquireTokenWithDeviceCode(scopes, async deviceCodeResult =>
                     {
                         WriteDeviceCodeForInstaller(deviceCodeResult);
 
@@ -94,7 +125,7 @@ internal class AuthenticationService : IAuthenticationService
                                 };
                                 using var clipProcess = System.Diagnostics.Process.Start(psi);
                                 clipProcess?.WaitForExit();
-                                logger.LogInformation("Device code {Code} copied to clipboard", deviceCodeResult.UserCode);
+                                logger.LogInformation("The temporary device code was copied to the clipboard");
                             }
                             catch (Exception clipEx)
                             {
@@ -115,8 +146,7 @@ internal class AuthenticationService : IAuthenticationService
                                 logger.LogWarning("Could not open browser: {Error}", openEx.Message);
                             }
 
-                            logger.LogInformation("AUTHENTICATION REQUIRED: Go to {Url} and enter code: {Code}", 
-                                deviceCodeResult.VerificationUrl, deviceCodeResult.UserCode);
+                            logger.LogInformation("Authentication requires completion on the Microsoft device-login page at {Url}", deviceCodeResult.VerificationUrl);
                         }
                         else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
                         {
@@ -137,7 +167,7 @@ internal class AuthenticationService : IAuthenticationService
                                 await clipboardProcess.StandardInput.WriteAsync(deviceCodeResult.UserCode);
                                 clipboardProcess.StandardInput.Close();
                                 await clipboardProcess.WaitForExitAsync();
-                                logger.LogInformation("Device code {Code} copied to clipboard", deviceCodeResult.UserCode);
+                                logger.LogInformation("The temporary device code was copied to the clipboard");
                             }
                             catch (Exception clipEx)
                             {
@@ -160,7 +190,7 @@ internal class AuthenticationService : IAuthenticationService
                                     StartInfo = new System.Diagnostics.ProcessStartInfo
                                     {
                                         FileName = "osascript",
-                                        Arguments = $"-e 'display notification \"Code {deviceCodeResult.UserCode} copied to clipboard. Just paste it in the browser!\" with title \"BC MCP - Authentication Required\"'",
+                                        Arguments = "-e 'display notification \"The temporary code was copied to the clipboard. Paste it in the browser.\" with title \"BC MCP - Authentication Required\"'",
                                         UseShellExecute = false,
                                         CreateNoWindow = true
                                     }
@@ -173,16 +203,14 @@ internal class AuthenticationService : IAuthenticationService
                                 logger.LogWarning("Could not show notification: {Error}", notifEx.Message);
                             }
 
-                            logger.LogInformation("Device Code {Code} - Browser opened and code copied to clipboard", deviceCodeResult.UserCode);
+                            logger.LogInformation("Browser opened and the temporary device code was copied to the clipboard");
                         }
                         else
                         {
                             // Linux: Just log the information
-                            logger.LogInformation("AUTHENTICATION REQUIRED: Go to {Url} and enter code: {Code}", 
-                                deviceCodeResult.VerificationUrl, deviceCodeResult.UserCode);
+                            logger.LogInformation("Authentication requires completion on the Microsoft device-login page at {Url}", deviceCodeResult.VerificationUrl);
                         }
                     }).ExecuteAsync();
-            }
 
             logger.LogInformation("Successfully acquired access token for environment {EnvironmentId}", environmentId);
             return result.AccessToken;
@@ -191,6 +219,10 @@ internal class AuthenticationService : IAuthenticationService
         {
             logger.LogError(ex, "Authentication failed for environment {EnvironmentId} with client {ClientId}", environmentId, clientId);
             throw;
+        }
+        finally
+        {
+            tokenAcquisitionLock.Release();
         }
     }
 

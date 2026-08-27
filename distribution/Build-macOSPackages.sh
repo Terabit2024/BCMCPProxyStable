@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-VERSION="${1:-3.2.0}"
+VERSION="${1:-3.2.1}"
 REPOSITORY_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUTPUT_DIRECTORY="${2:-$REPOSITORY_ROOT/artifacts}"
 DOTNET_COMMAND="${DOTNET_COMMAND:-dotnet}"

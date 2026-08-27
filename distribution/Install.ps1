@@ -10,7 +10,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $serverName = "bc-mcp-proxy-stable"
-$version = "3.2.0"
+$version = "3.2.1"
 $packageRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sourceApp = Join-Path $packageRoot "app"
 $installRoot = Join-Path $env:LOCALAPPDATA "BcMCPProxyStable\$version"

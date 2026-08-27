@@ -25,7 +25,9 @@ jobs:
 
       - name: Validate installer configuration merge
         shell: pwsh
-        run: ./tests/Installer.Tests.ps1
+        run: |
+          ./tests/Installer.Tests.ps1
+          ./tests/AuthenticationBehavior.Tests.ps1
 
       - name: Build verified packages
         shell: pwsh
@@ -56,6 +58,10 @@ jobs:
       - name: Validate macOS installer syntax
         shell: bash
         run: bash -n installer/macos/Setup.command
+
+      - name: Validate authentication behavior
+        shell: pwsh
+        run: ./tests/AuthenticationBehavior.Tests.ps1
 
       - name: Build macOS packages
         shell: bash

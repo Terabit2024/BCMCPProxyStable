@@ -8,7 +8,7 @@ public class ConfigOptions
     // Default configuration constants
     public const string DefaultServerName = "BcMCPProxy";
     public const string DefaultServerVersion = "3.2.0-stable";
-    public const string DefaultTokenScope = "https://api.businesscentral.dynamics.com/.default";
+    public const string DefaultTokenScope = "https://api.businesscentral.dynamics.com/user_impersonation";
     public const string DefaultUrl = "https://mcp.businesscentral.dynamics.com";
     public const string DefaultEnvironment = "Production";
 

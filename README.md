@@ -163,7 +163,9 @@ The BC MCP Proxy acts as a bridge between MCP-compatible clients (like Claude De
    - **macOS**: Code copied via clipboard, browser auto-opens, notification displayed
    - **Linux**: Manual code entry if clipboard/browser helpers unavailable
    
-   Authentication uses **Device Code Flow** for a consistent, reliable experience across all platforms.
+Authentication uses **Device Code Flow** for a consistent, reliable experience across all platforms.
+
+The default delegated scope is `https://api.businesscentral.dynamics.com/user_impersonation`, matching Microsoft's Business Central OAuth guidance. You can override it with `--TokenScope` only when your tenant has a deliberate custom requirement.
 
 5. **Verify Setup**
    

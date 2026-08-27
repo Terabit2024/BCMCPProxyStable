@@ -12,6 +12,7 @@
 - Serialized token acquisition inside each proxy process to avoid duplicate refresh/login attempts.
 - Removed temporary device codes from application log messages.
 - Added a clear recovery error directing users to the installer when interactive consent or sign-in is genuinely required.
+- Switched the default delegated token scope from `.default` to the documented Business Central `user_impersonation` scope so unrelated or newly added static permissions do not trigger recurring consent errors during refresh.
 
 ## 3.1.0 - 2026-08-26
 

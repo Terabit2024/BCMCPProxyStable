@@ -1,6 +1,6 @@
 # Business Central MCP Proxy
 
-## Stable reconnectable edition (3.2.1)
+## Stable reconnectable edition (3.2.0)
 
 This branch is a hardened continuation intended for long-running Claude Desktop sessions. It uses the current Business Central MCP endpoint by default, upgrades the MCP C# SDK to stable `1.4.1`, reconnects dropped SSE streams, recreates expired upstream sessions, refreshes MSAL tokens per request, and publishes self-contained packages for Windows and macOS.
 
@@ -122,7 +122,7 @@ The BC MCP Proxy acts as a bridge between MCP-compatible clients (like Claude De
    {
      "mcpServers": {
        "BC_MCP": {
-         "command": "/Users/<username>/Library/Application Support/BcMCPProxyStable/3.2.1/BcMCPProxy",
+         "command": "/Users/<username>/Library/Application Support/BcMCPProxyStable/3.2.0/BcMCPProxy",
          "args": [
            "--TenantId",
            "<Your-Tenant-ID>",

@@ -1,13 +1,5 @@
 # Changelog
 
-## 3.2.1 - 2026-08-27
-
-- Prevented Claude's background MCP process from opening Microsoft Device Login automatically; interactive authentication now runs only through the installer or explicit `--Login true` mode.
-- Fixed multi-account token-cache selection by trying every cached Microsoft account instead of relying on unspecified first-account ordering.
-- Serialized token acquisition inside each proxy process to avoid duplicate refresh/login attempts.
-- Removed temporary device codes from application log messages.
-- Added a clear recovery error directing users to the installer when interactive consent or sign-in is genuinely required.
-
 ## 3.2.0 - 2026-08-26
 
 - Added self-contained macOS packages for Apple Silicon (`arm64`) and Intel (`x64`).
@@ -15,6 +7,11 @@
 - Added native macOS dialogs for configuration values and Microsoft Device Login.
 - Added safe backup/merge of `~/Library/Application Support/Claude/claude_desktop_config.json` while preserving unrelated MCP servers.
 - Added Claude Desktop restart, rollback guidance, Gatekeeper guidance, and a complete English macOS tutorial.
+- Prevented Claude's background MCP process from opening Microsoft Device Login automatically; interactive authentication now runs only through the installer or explicit `--Login true` mode.
+- Fixed multi-account token-cache selection by trying every cached Microsoft account instead of relying on unspecified first-account ordering.
+- Serialized token acquisition inside each proxy process to avoid duplicate refresh/login attempts.
+- Removed temporary device codes from application log messages.
+- Added a clear recovery error directing users to the installer when interactive consent or sign-in is genuinely required.
 
 ## 3.1.0 - 2026-08-26
 

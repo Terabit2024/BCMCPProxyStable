@@ -229,7 +229,7 @@ The resulting MCP entry has this structure:
 {
   "mcpServers": {
     "bc-mcp-proxy-stable": {
-      "command": "C:\\Users\\USERNAME\\AppData\\Local\\BcMCPProxyStable\\3.2.1\\BcMCPProxy.exe",
+      "command": "C:\\Users\\USERNAME\\AppData\\Local\\BcMCPProxyStable\\3.2.0\\BcMCPProxy.exe",
       "args": [
         "--TenantId",
         "YOUR-TENANT-ID",
@@ -317,7 +317,7 @@ Run `Login.ps1` from the installed version folder:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-& "$env:LOCALAPPDATA\BcMCPProxyStable\3.2.1\Login.ps1"
+& "$env:LOCALAPPDATA\BcMCPProxyStable\3.2.0\Login.ps1"
 ```
 
 ## 10. Upgrade or uninstall
@@ -332,7 +332,7 @@ Close Claude Desktop and run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-& "$env:LOCALAPPDATA\BcMCPProxyStable\3.2.1\Uninstall.ps1"
+& "$env:LOCALAPPDATA\BcMCPProxyStable\3.2.0\Uninstall.ps1"
 ```
 
 The uninstall script removes the `bc-mcp-proxy-stable` entry from Claude after making a backup. Application files and the token cache are kept so the action remains recoverable.
